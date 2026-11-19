@@ -1,0 +1,41 @@
+name: airgap
+description: "Private inference boundary: on-device context stays local, every answer carries a data-boundary receipt."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.9
+  firebase_core: ^5.1.0
+  firebase_app_check: ^0.5.1
+  firebase_remote_config: ^7.1.0
+  flutter_native_splash: ^2.4.8
+  flutter_riverpod: ^3.0.0
+  go_router: ^16.0.0
+  shared_preferences: ^2.5.0
+  crypto: ^3.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+  pigeon: ^30.0.4
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: false
+  image_path: "assets/logo/airgap-logo.png"
+  min_sdk_android: 26
+  adaptive_icon_background: "#0B1220"
+  adaptive_icon_foreground: "assets/logo/airgap-foreground.png"
+  adaptive_icon_monochrome: "assets/logo/airgap-monochrome.png"
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo/
