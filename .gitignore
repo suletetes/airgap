@@ -54,6 +54,10 @@ devpost/01-project-overview.txt
 devpost/02-project-details.txt
 devpost/03-submitter-details.txt
 
+# Installed agent tooling stays local only
+/.agents/
+/skills-lock.json
+
 # Internal specs stay local only
 /SPEC/
 
