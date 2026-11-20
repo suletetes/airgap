@@ -24,7 +24,6 @@ This is an Android only submission for #BuildHybridAI 2026. The source is Apache
 - [How Firebase AI Logic is used at runtime](#how-firebase-ai-logic-is-used-at-runtime)
 - [Privacy and security model](#privacy-and-security-model)
 - [Architecture](#architecture)
-- [Architecture diagrams](#architecture-diagrams)
 - [Prerequisites](#prerequisites)
 - [Setup](#setup)
 - [Remote Config keys](#remote-config-keys)
@@ -122,32 +121,6 @@ pigeons/hybrid_ai.dart       generated bridge contract source
 test/widget_test.dart        unit coverage for core domain rules
 ```
 
-## Architecture diagrams
-
-Five generated views cover the whole system. Each one is close to square, and the SVGs are portable with every icon inlined. Source scripts, icon notes, and regeneration commands live in `docs/diagrams/`.
-
-### Client stack and local data
-
-![AIRGAP client stack](docs/diagrams/01-client-stack.svg)
-
-### Native and cloud boundary
-
-![AIRGAP native and cloud boundary](docs/diagrams/02-native-cloud.svg)
-
-### Policy routing
-
-![AIRGAP policy routing](docs/diagrams/03-policy-routing.svg)
-
-### Prompt boundary and failover
-
-![AIRGAP prompt boundary](docs/diagrams/04-prompt-boundary.svg)
-
-### Flutter layer architecture
-
-![AIRGAP Flutter layers](docs/diagrams/05-app-layers.svg)
-
-Edge legend: solid dark grey is the primary synchronous call, dashed grey is configuration or a background read, dashed red is a blocked path or failover, and green is a privacy or security boundary. Regenerate every view with `python docs/diagrams/generate_diagrams.py` after any bridge or routing change.
-
 ## Prerequisites
 
 - Flutter 3.44 or newer with Dart 3.12 or newer
@@ -215,7 +188,7 @@ A physical device run is still required. Static review is a finding, not a runti
 
 ## Judge quick start
 
-See `JUDGES.md` for the short path. `SPEC/` holds requirements, tasks, and the design system. Diagram sources live in `docs/diagrams/`. Submission copy is kept outside this repository because it contains personal fields.
+See `JUDGES.md` for the short path. Submission copy is kept outside this repository because it contains personal fields.
 
 ## Troubleshooting
 
@@ -245,8 +218,6 @@ See `JUDGES.md` for the short path. `SPEC/` holds requirements, tasks, and the d
 | `android/` | Android host, Kotlin bridge, resources, Gradle build |
 | `pigeons/` | Bridge contract source |
 | `test/` | Unit tests for core domain rules |
-| `docs/diagrams/` | Portable SVGs, PNG previews, diagram index |
-| `SPEC/` | Requirements, tasks, design system |
 | `JUDGES.md` | Short verification path |
 | `AGENTS.md` | Canonical agent instructions |
 | `CONTRIBUTING.md` | Contributor setup and review rules |

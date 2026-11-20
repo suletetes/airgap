@@ -36,7 +36,7 @@ Register the App Check debug token printed in logcat at Firebase Console > Secur
 | Native implementation | `android/app/src/main/kotlin/com/airgap/airgap/HybridAiHandler.kt` |
 | Bridge contract | `pigeons/hybrid_ai.dart` |
 
-Full generated diagrams and their index are in `docs/diagrams/`.
+Diagram sources and generated views are kept locally in `docs/diagrams/`.
 
 ## Non negotiable rules
 
@@ -70,7 +70,7 @@ Prefer the file scoped form while working. Run the full set before proposing a c
 1. Edit `pigeons/hybrid_ai.dart` when request or reply shapes change.
 2. Update `lib/data/hybrid_ai_bridge.dart` and `HybridAiHandler.kt` together.
 3. Keep error codes and argument keys identical on both sides.
-4. Regenerate the diagrams when routing or edge labels change. See `docs/diagrams/README.md`.
+4. Regenerate the local diagrams when routing or edge labels change.
 5. Verify with `flutter analyze` and `flutter test` before opening a pull request.
 
 ## Commits
@@ -95,7 +95,7 @@ The following are gitignored on purpose and must remain on disk only:
 - `devpost/` and `devpost.txt`
 - `prompt.txt`, `todo.md`, `analyze.txt`
 - `AUDIT_REPORT.md`, `CROSSCHECK_PROMPT.md`, `GAP_ANALYSIS.md`, `SKILLS_LOG.md`, `WINNING_DOSSIER.md`, `deep-research-report.md`
-- Diagram generator scripts in `docs/diagrams/`
+- `SPEC/` and `docs/` entirely, including diagram generator scripts and generated views
 
 Do not force add them. They carry personal fields, research notes, or tooling that does not belong in the public submission.
 
