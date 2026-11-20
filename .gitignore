@@ -52,9 +52,8 @@ devpost/01-project-overview.txt
 devpost/02-project-details.txt
 devpost/03-submitter-details.txt
 
-# Internal specs and diagram sources stay local only
+# Internal specs stay local only
 /SPEC/
-/docs/
 
 # Internal strategy, research, and audit material stays local only
 /AUDIT_REPORT.md

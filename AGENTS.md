@@ -43,9 +43,9 @@ Do not add a `Co-Authored-By` trailer unless the user asks.
 These are gitignored and must stay on disk: `devpost/`, `devpost.txt`, `prompt.txt`,
 `todo.md`, `AUDIT_REPORT.md`, `CROSSCHECK_PROMPT.md`, `GAP_ANALYSIS.md`,
 `SKILLS_LOG.md`, `WINNING_DOSSIER.md`, `analyze.txt`, `deep-research-report.md`,
-`SPEC/`, `docs/`, and the diagram generator scripts. Do not force add them.
+`SPEC/`, and the diagram generator scripts. Do not force add them.
 
 ## Change Safety
 - Update `pigeons/hybrid_ai.dart` when bridge shapes change. Keep Dart and Kotlin in sync.
-- Diagram sources are local only. Regenerate them locally when routing or bridge edges change.
+- Regenerate diagrams when routing or bridge edges change. See `docs/diagrams/README.md`.
 - Do not claim runtime verification from static review. Run the commands above first.
