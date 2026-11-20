@@ -6,6 +6,7 @@ This is an Android only submission for #BuildHybridAI 2026. The source is Apache
 
 | At a glance | Detail |
 |---|---|
+| Repository | https://github.com/suletetes/airgap |
 | Product | Visible, user enforced boundary around AI inference |
 | Platform | Android, API 26 and above |
 | Stack | Flutter, Dart, Riverpod, GoRouter, Kotlin, Firebase AI Logic |
