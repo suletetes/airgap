@@ -47,6 +47,8 @@ devpost/00-read-me.txt
 docs/diagrams/check_ratio.py
 docs/diagrams/generate_diagrams.py
 docs/diagrams/embed_icons_in_svg.py
+assets/thumbnail/render_thumbnail.py
+assets/thumbnail/render.html
 devpost.txt
 devpost/01-project-overview.txt
 devpost/02-project-details.txt
