@@ -4,6 +4,8 @@ AIRGAP is a Flutter Android app that answers a question with private notes that 
 
 This is an Android only submission for #BuildHybridAI 2026. The source is Apache 2.0 licensed.
 
+![AIRGAP project thumbnail](assets/thumbnail/airgap-thumbnail.jpg)
+
 | At a glance | Detail |
 |---|---|
 | Repository | https://github.com/suletetes/airgap |

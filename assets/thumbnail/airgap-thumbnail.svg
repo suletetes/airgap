@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">AIRGAP: Private Inference Boundary</title>
+  <desc id="desc">A dark navy thumbnail showing a broken emerald and azure arc with an intentional gap around an on-device node, a receipt reading SENT TO CLOUD: NOTHING, and the AIRGAP wordmark.</desc>
+
+  <defs>
+    <radialGradient id="emeraldGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="azureGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#60A5FA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cardFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B2942"/>
+      <stop offset="100%" stop-color="#121C2E"/>
+    </linearGradient>
+    <pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#FFFFFF" fill-opacity="0.055"/>
+    </pattern>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="#0B1220"/>
+  <rect width="1200" height="630" fill="url(#dots)"/>
+  <ellipse cx="360" cy="300" rx="380" ry="330" fill="url(#emeraldGlow)"/>
+  <ellipse cx="860" cy="300" rx="380" ry="330" fill="url(#azureGlow)"/>
+
+  <!-- Corner accents -->
+  <path d="M40 40 H110 M40 40 V110" stroke="#34D399" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M1160 590 H1090 M1160 590 V520" stroke="#60A5FA" stroke-width="3" stroke-linecap="round" fill="none"/>
+
+  <!-- Wordmark -->
+  <rect x="72" y="58" width="14" height="14" rx="4" fill="#34D399"/>
+  <text x="100" y="76" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="700" letter-spacing="7" fill="#E6EDF3">AIRGAP</text>
+
+  <!-- Top right chip -->
+  <rect x="966" y="56" width="166" height="36" rx="18" fill="#121C2E" stroke="#60A5FA" stroke-opacity="0.55" stroke-width="1.5"/>
+  <circle cx="988" cy="74" r="5" fill="#60A5FA"/>
+  <text x="1000" y="79" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="1" fill="#60A5FA">FIREBASE AI LOGIC</text>
+
+  <!-- The air gap, drawn before the node so the node sits on top -->
+  <line x1="600" y1="150" x2="600" y2="450" stroke="#E6EDF3" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="7 9"/>
+
+  <!-- Broken arcs with the intentional gap around the device node -->
+  <path d="M520 190 C400 190 400 410 520 410" stroke="#34D399" stroke-width="18" stroke-linecap="round" fill="none"/>
+  <path d="M680 190 C800 190 800 410 680 410" stroke="#60A5FA" stroke-width="18" stroke-linecap="round" fill="none"/>
+
+  <!-- On-device node -->
+  <circle cx="600" cy="300" r="34" fill="#121C2E" stroke="#34D399" stroke-width="3"/>
+  <rect x="589" y="294" width="22" height="18" rx="4" fill="none" stroke="#34D399" stroke-width="2.6"/>
+  <path d="M594 294 V289 a6 6 0 0 1 12 0 v5" fill="none" stroke="#34D399" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="600" cy="303" r="2.6" fill="#34D399"/>
+
+  <!-- Zone labels -->
+  <text x="445" y="465" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="3" fill="#34D399">ON DEVICE</text>
+  <text x="755" y="465" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="3" fill="#60A5FA">IN CLOUD</text>
+  <text x="600" y="465" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#9FB0C9">AIR GAP</text>
+
+  <!-- Receipt card -->
+  <g filter="url(#softShadow)">
+    <rect x="360" y="498" width="480" height="80" rx="14" fill="url(#cardFill)" stroke="#FFFFFF" stroke-opacity="0.36"/>
+  </g>
+  <text x="386" y="528" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" letter-spacing="2.4" fill="#9FB0C9">SENT TO CLOUD</text>
+  <text x="386" y="562" font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="700" letter-spacing="1.4" fill="#34D399">NOTHING</text>
+  <rect x="700" y="520" width="112" height="36" rx="18" fill="#34D399" fill-opacity="0.14" stroke="#34D399" stroke-width="1.6"/>
+  <text x="756" y="543" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="1.2" fill="#34D399">ON DEVICE</text>
+
+  <!-- Tagline -->
+  <text x="600" y="614" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="5" fill="#9FB0C9">PRIVATE INFERENCE BOUNDARY</text>
+</svg>
