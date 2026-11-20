@@ -1,5 +1,7 @@
 # AIRGAP: Private Inference Boundary
 
+[![CI](https://github.com/suletetes/airgap/actions/workflows/ci.yaml/badge.svg)](https://github.com/suletetes/airgap/actions/workflows/ci.yaml)
+
 AIRGAP is a Flutter Android app that answers a question with private notes that stay on the phone, then prints a receipt saying exactly where inference ran and what was transmitted.
 
 This is an Android only submission for #BuildHybridAI 2026. The source is Apache 2.0 licensed.
