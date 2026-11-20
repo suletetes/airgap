@@ -71,13 +71,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   try {
                     await ref.read(repositoryProvider).downloadModel();
                     ref.invalidate(modelStatusProvider);
-                    if (mounted) {
+                    if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('On-device model ready.')),
                       );
                     }
                   } catch (e) {
-                    if (mounted) {
+                    if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text(friendlyError(e))),
                       );
