@@ -211,11 +211,11 @@ flutter build apk --release
 
 Earlier green results are recorded in the git history, but they predate the recent hardening changes to startup, App Check provider selection, bridge contracts, and error handling. Treat those results as history, not proof for the current tree.
 
-The static cross-check prompt is in `CROSSCHECK_PROMPT.md`. It reads every file and traces every action without running tests. Its verdict is a static finding, not a runtime guarantee. A physical device run is still required.
+A physical device run is still required. Static review is a finding, not a runtime guarantee.
 
 ## Judge quick start
 
-See `JUDGES.md` for the short path and `todo.md` for the remaining external resources. Devpost copy lives in `devpost/`. Diagram sources live in `docs/diagrams/`. The audit history is in `AUDIT_REPORT.md` and `SKILLS_LOG.md`. Product background is in `SPEC/` and `WINNING_DOSSIER.md`.
+See `JUDGES.md` for the short path. `SPEC/` holds requirements, tasks, and the design system. Diagram sources live in `docs/diagrams/`. Submission copy is kept outside this repository because it contains personal fields.
 
 ## Troubleshooting
 
@@ -245,13 +245,11 @@ See `JUDGES.md` for the short path and `todo.md` for the remaining external reso
 | `android/` | Android host, Kotlin bridge, resources, Gradle build |
 | `pigeons/` | Bridge contract source |
 | `test/` | Unit tests for core domain rules |
-| `docs/diagrams/` | Diagram generators, portable SVGs, PNG previews |
-| `devpost/` | Ready to paste submission answers |
+| `docs/diagrams/` | Portable SVGs, PNG previews, diagram index |
 | `SPEC/` | Requirements, tasks, design system |
 | `JUDGES.md` | Short verification path |
-| `todo.md` | External resources still required |
-| `AUDIT_REPORT.md`, `SKILLS_LOG.md` | Audit history |
-| `CROSSCHECK_PROMPT.md` | Static full journey audit prompt |
+| `AGENTS.md` | Canonical agent instructions |
+| `CONTRIBUTING.md` | Contributor setup and review rules |
 
 ## License
 
