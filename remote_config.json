@@ -1,0 +1,24 @@
+{
+  "parameters": {
+    "cloud_model_name": {
+      "defaultValue": { "value": "gemini-4-hydrogen" },
+      "description": "Cloud Gemini model id used by the native bridge."
+    },
+    "on_device_category": {
+      "defaultValue": { "value": "STABLE" },
+      "description": "AICore on-device model option. STABLE needs no developer preview enrollment."
+    },
+    "default_mode": {
+      "defaultValue": { "value": "PREFER_ON_DEVICE" },
+      "description": "Initial inference mode in the UI."
+    },
+    "prompt_version": {
+      "defaultValue": { "value": "v1" },
+      "description": "Prompt policy version embedded in the native prompt."
+    },
+    "deep_check_enabled": {
+      "defaultValue": { "value": "true" },
+      "description": "Enables the cloud-only grounded deep check."
+    }
+  }
+}

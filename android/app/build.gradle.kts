@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -30,7 +32,7 @@ android {
         // Real release signing is used when key.properties is present. The debug
         // fallback keeps the hackathon/judging build installable without secrets.
         create("release") {
-            val props = java.util.Properties().apply {
+            val props = Properties().apply {
                 rootProject.file("key.properties").takeIf { it.exists() }
                     ?.inputStream()?.use { load(it) }
             }

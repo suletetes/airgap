@@ -43,6 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+/android/build/
 devpost/00-read-me.txt
 docs/diagrams/check_ratio.py
 docs/diagrams/generate_diagrams.py
@@ -54,6 +55,13 @@ devpost/01-project-overview.txt
 devpost/02-project-details.txt
 devpost/03-submitter-details.txt
 
+# Firebase config and signing material never enter version control
+/android/app/google-services.json
+/android/app/src/release/google-services.json
+/android/key.properties
+*.jks
+*.keystore
+
 # Installed agent tooling stays local only
 /.agents/
 /skills-lock.json
@@ -61,8 +69,9 @@ devpost/03-submitter-details.txt
 # Internal planning stays local only
 /docs/firebase-agent-skills-plan.md
 
-# Internal specs stay local only
+# Internal specs and session continuity stay local only
 /SPEC/
+/HANDOFF.md
 
 # Internal strategy, research, and audit material stays local only
 /AUDIT_REPORT.md
@@ -74,3 +83,4 @@ devpost/03-submitter-details.txt
 /deep-research-report.md
 /prompt.txt
 /todo.md
+How to Build Hybrid On-Device + Cloud AI Apps with Firebase AI Logic.txt

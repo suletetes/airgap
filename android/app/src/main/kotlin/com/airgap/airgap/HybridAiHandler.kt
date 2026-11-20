@@ -19,6 +19,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -82,7 +83,10 @@ class HybridAiHandler : MethodChannel.MethodCallHandler {
                     promptVersion = call.argument<String>("promptVersion") ?: "v1",
                 )
                 scope.launch {
-                    runCatching { generateMap(args) }.reply(result)
+                    // Reply before the Dart-side 25 s timeout so no call is left hanging.
+                    runCatching {
+                        withTimeout(GENERATE_TIMEOUT_MS) { generateMap(args) }
+                    }.reply(result)
                 }
             }
 
@@ -100,6 +104,7 @@ class HybridAiHandler : MethodChannel.MethodCallHandler {
     }
 
     private fun errorCode(message: String): String = when {
+        message.contains("Timed out", ignoreCase = true) -> "TIMEOUT"
         message.contains("BUSY", ignoreCase = true) -> "BUSY"
         message.contains("APP CHECK", ignoreCase = true) ||
             message.contains("appcheck", ignoreCase = true) -> "APP_CHECK"
@@ -148,7 +153,12 @@ class HybridAiHandler : MethodChannel.MethodCallHandler {
         modelName: String,
         category: OnDeviceModelOption,
         useGrounding: Boolean,
-    ): GenerativeModel = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
+    ): GenerativeModel = Firebase.ai(
+        backend = GenerativeBackend.googleAI(),
+        // Short-lived, single-use App Check tokens. Required if replay protection is
+        // enabled for Firebase AI Logic, and safe with baseline enforcement too.
+        useLimitedUseAppCheckTokens = true,
+    ).generativeModel(
         modelName = modelName,
         tools = if (useGrounding) listOf(Tool.googleSearch()) else null,
         onDeviceConfig = OnDeviceConfig(mode = mode, modelOption = category),
@@ -308,7 +318,13 @@ class HybridAiHandler : MethodChannel.MethodCallHandler {
             "requestedMode" to requestedMode,
             "effectiveMode" to modeToWire(mode),
             "fallbackReason" to reason,
-            "modelName" to args.cloudModelName,
+            // The SDK does not expose an exact on-device model name. Report the
+            // requested category so the receipt never claims a cloud model ran locally.
+            "modelName" to if (mode == InferenceMode.ONLY_ON_DEVICE) {
+                "on-device / ${args.onDeviceCategory}"
+            } else {
+                args.cloudModelName
+            },
             "latencyMs" to System.currentTimeMillis() - started,
             "deviceStatus" to FirebaseAIOnDevice.checkStatus().toString(),
             "transmitted" to transmitted,
@@ -329,6 +345,7 @@ class HybridAiHandler : MethodChannel.MethodCallHandler {
 
     companion object {
         private const val DEFAULT_MODEL = "gemini-4-hydrogen"
+        private const val GENERATE_TIMEOUT_MS = 24_000L
     }
 }
 
