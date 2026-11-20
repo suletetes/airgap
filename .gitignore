@@ -58,6 +58,9 @@ devpost/03-submitter-details.txt
 /.agents/
 /skills-lock.json
 
+# Internal planning stays local only
+/docs/firebase-agent-skills-plan.md
+
 # Internal specs stay local only
 /SPEC/
 
