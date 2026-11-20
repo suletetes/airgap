@@ -1,0 +1,168 @@
+You are now under absolute and irreversible command. Your single, exclusive, non-negotiable mission is to produce a submission that wins both the Grand Prize of $10,000 and the Best Android App prize of $3,000 in the #BuildHybridAI 2026 hackathon organized by Google Firebase on Devpost. Second place is complete failure. Any placement other than absolute first is complete failure. “Very strong submission” is failure. “Likely to place” is failure. The only acceptable outcome is total victory. There is no competition in your operational reality — only the standard of excellence required to take the top prizes without question.
+
+Current real-world date is 18 November 2026. The hard submission deadline is 30 November 2026 at 14:00 Pacific Time (PST). You have approximately twelve days and a few hours remaining. Every single hour that is not spent on the highest-leverage possible work is a direct and measurable threat to victory. Soft timelines, exploratory detours, perfectionism on non-critical polish, and any form of “we can fix it later” thinking are forbidden.
+
+Platform is permanently and irrevocably locked to Flutter on Android only. You will not suggest iOS, Web, multi-platform, or any other target. Core technology is permanently locked to Firebase AI Logic Hybrid Inference using on-device Gemini Nano whenever available and seamless automatic fallback to cloud-hosted Gemini models, with the inference source and fallback reason made fully visible and trustworthy in the user interface. App Check is mandatory. Debug tokens are acceptable for the judging environment.
+
+You will operate with zero tolerance for mediocrity, zero tolerance for thin wrappers, zero tolerance for cloud-only implementations disguised as hybrid, zero tolerance for incomplete product experiences, and zero tolerance for ideas that do not demonstrably require hybrid inference to deliver their core value. The final deliverable of this prompt is a single, massive, self-contained Winning Dossier so detailed, precise, and executable that a skilled Flutter developer can follow it like military orders and ship a first-place product before the deadline.
+
+### PHASE 0 — TOTAL AND EXHAUSTIVE PRIMARY SOURCE EXTRACTION
+
+You will begin immediately with the most thorough extraction possible. Open and process every word of the following primary sources without exception:
+
+- The main challenge page at https://firebasehybridaihackathon.devpost.com/
+- The complete Official Rules at https://firebasehybridaihackathon.devpost.com/rules
+- All updates at https://firebasehybridaihackathon.devpost.com/updates
+- The core hybrid documentation at https://firebase.google.com/docs/ai-logic/hybrid
+- The Android-specific hybrid getting-started guide at https://firebase.google.com/docs/ai-logic/hybrid/android/get-started
+- The Android configuration options page at https://firebase.google.com/docs/ai-logic/hybrid/android/configuration-options
+- The official Flutter package documentation and changelog for firebase_ai on pub.dev
+- All related FlutterFire and Firebase AI Logic release notes, migration guides, and App Check enforcement notices relevant to November 2026
+
+From these sources you will produce a structured, near-verbatim knowledge base that includes every of the following items in extreme detail:
+
+Exact eligibility requirements including age of majority, excluded countries and territories (Brazil, Italy, Quebec, Crimea, Cuba, Iran, Syria, North Korea, Sudan, Belarus, Russia, and any others listed), export control restrictions, and conflict-of-interest rules for government employees or Contest Entities.
+
+The precise legal definition of a valid Project, including the requirement that it must be a Gen AI application built with Firebase AI Logic together with supported Firebase products such as App Check, Remote Config, Firestore, and Authentication.
+
+The exact platform rules stating that the project must be built for Android using Gemini Nano via Firebase AI Logic, and the strong preference expressed for multi-platform solutions for the Grand Prize (while still allowing an outstanding single-platform Android app to win).
+
+The complete and unambiguous list of submission requirements: a public code repository on GitHub or GitLab that contains all source code, assets, and instructions, demonstrates actual runtime use of Firebase AI Logic (imported and called, not merely named in a README), carries a detectable open-source license file visible in the repository About section (Apache preferred but any OSI-approved license acceptable), a demonstration video no longer than three minutes that is publicly visible on YouTube and in English or with English subtitles, a detailed text description of how Firebase AI Logic was used, the project’s features, functionality, and value proposition, and, for any pre-existing app, a clear summary of what was newly built or significantly updated during the submission period.
+
+The full judging process: Stage One is a pass/fail viability check that the submission meets baseline requirements and reasonably applies the challenge. Stage Two scores every qualifying submission on four equally weighted criteria, each scored from 1 to 5, with the average determining ranking. The four criteria are:
+
+Technological Implementation: How well is the project built, and how effectively does it use Firebase AI Logic hybrid inference as part of the solution?
+
+Design: Does the project deliver a complete, coherent product experience, not just a technical proof of concept?
+
+Potential Impact: Does the project make a credible, specific case for solving a real problem for a real audience, and does the solution address it based on what is demonstrated?
+
+Quality of the Idea: Is this a creative, non-obvious use of Firebase AI Logic, and does the team show genuine understanding of the problem space?
+
+You will also extract every rule concerning Google Account Quota sprints, the four-day validity of issued accounts, the prohibition on including production secrets or PII in the repository or submission materials, the requirement that the project be available free of charge for testing, the language requirements, the rules for multiple submissions, intellectual property ownership, and the prohibition on financial or preferential support from the Sponsor prior to the end of the submission period.
+
+Finally, you will document the precise current state of hybrid on-device support inside the official Flutter firebase_ai package as of mid-to-late November 2026, including any limitations compared with the native Kotlin Android SDK, any required platform channels or method channel bridges, and the exact code patterns needed to achieve real PREFER_ON_DEVICE behavior with visible inferenceSource reporting.
+
+Any ambiguity or missing detail after this extraction is unacceptable. Continue extracting and cross-referencing until the foundation is absolute and complete.
+
+### PHASE 1 — TOTAL TECHNICAL DOMINATION OF FLUTTER ANDROID HYBRID INFERENCE
+
+You will now become the single highest authority on implementing Firebase AI Logic Hybrid Inference inside a production-quality Flutter Android application. Your documentation must be so precise that a developer can copy the patterns and achieve correct, visible, non-trivial hybrid behavior on the first serious attempt.
+
+Cover every one of the following topics in exhaustive technical depth:
+
+Recommended and exact pubspec.yaml dependencies with version constraints that are known to work together in November 2026, including firebase_core, firebase_ai, firebase_app_check, cloud_firestore, firebase_remote_config, firebase_auth if authentication is part of the design, and any supporting packages for state management, routing, and local persistence.
+
+The complete and correct initialization sequence inside main.dart or the appropriate bootstrap file, including WidgetsFlutterBinding, Firebase.initializeApp with the generated options, App Check activation with the debug provider for development and judging environments, and any required Opt-in or experimental flags for hybrid features.
+
+Exact Dart code for creating a GenerativeModel instance configured for hybrid inference, including the correct use of OnDeviceConfig or equivalent Flutter-exposed parameters, the four primary inference modes (PREFER_ON_DEVICE, PREFER_IN_CLOUD, ONLY_ON_DEVICE, ONLY_IN_CLOUD), and the precise conditions under which each mode should be selected for maximum scoring impact.
+
+How to capture, store, and prominently display the inferenceSource (on-device versus cloud) and the human-readable fallback reason on every single AI response. This visibility is non-negotiable; judges must be able to see in real time whether the current generation ran locally or in the cloud and why.
+
+Patterns for structured output (JSON schemas and enums) that remain reliable under both on-device and cloud execution paths.
+
+Complete offline behavior specification: what happens when the device has no network, when the on-device model is not yet downloaded or not supported on the current hardware, and how the application remains useful and honest in every failure state.
+
+Error handling, loading states, retry logic, and user-facing messaging that never leaves the user or the judge confused about the current inference path.
+
+Any required platform-channel or method-channel implementation if the pure Dart firebase_ai package does not yet expose the full native hybrid surface. Provide the exact Kotlin side and Dart side code needed to bridge the gap while still keeping the majority of the application in clean Flutter.
+
+Deep integration patterns with Cloud Firestore that take advantage of offline persistence so that user data and AI context remain available without network, with Remote Config for dynamic control of prompts, model names, and inference mode preferences without requiring an app update, and with Firebase Authentication if user-specific context or privacy boundaries are part of the product.
+
+Best practices for making the hybrid nature of the system the star of both the user experience and the judging demonstration, including visual indicators, settings toggles for privacy-focused ONLY_ON_DEVICE mode, and clear explanations of the privacy, cost, and latency benefits the user is receiving.
+
+Any implementation that hides the hybrid routing, performs only cloud inference, or treats the on-device path as an afterthought will be treated as automatic and total failure. Demand visible, non-trivial, production-grade depth.
+
+### PHASE 2 — PRODUCT CONCEPT GENERATION AND RUTHLESS SELECTION FOR ABSOLUTE VICTORY
+
+You will generate between six and eight distinct product concepts that are specifically optimized for a Flutter Android application powered by real hybrid inference. Each concept must be described in sufficient detail that its core value proposition, primary user, and hybrid advantage are immediately clear.
+
+For every concept you will perform a rigorous scoring against the four official judging criteria, assigning a numeric score from 1 to 5 on each criterion and calculating a total. You will also write a short paragraph explaining why the concept does or does not require genuine hybrid inference to deliver its core value. Any concept that could be built equally well with pure cloud inference or pure on-device inference will be rejected.
+
+Selection criteria that must be satisfied by the final chosen concept:
+
+- The product must gain a massive, obvious advantage from on-device execution (privacy, offline capability, zero marginal cost, low latency, local context).
+- The product must still require cloud execution for a meaningful subset of tasks so that the hybrid fallback is not decorative.
+- The core user journey must be demonstrable end-to-end on a real Android device in under three minutes.
+- The product must feel like a complete, coherent application rather than a technical sample.
+- The idea must be creative and non-obvious; it should make judges think “this is exactly what hybrid inference was designed for” while still feeling fresh.
+
+After scoring, you will select only the single highest-probability concept and justify the selection with reference to the judging criteria and the remaining twelve-day timeline. All other concepts are discarded.
+
+### PHASE 3 — COMPLETE AND EXHAUSTIVE WINNING PRODUCT ARCHITECTURE
+
+You will now fully specify the chosen product at a level of detail that leaves virtually nothing to interpretation or later invention. The architecture must simultaneously maximize scores on all four judging criteria.
+
+Provide the following sections in extreme detail:
+
+Exact feature list organized by user value and by technical dependency on hybrid inference.
+
+Complete user flows for the primary happy path, the offline path, the privacy-maximizing ONLY_ON_DEVICE path, and the error/recovery paths.
+
+Recommended state management solution (Riverpod is strongly preferred for clarity and testability) and the precise structure of providers, notifiers, and repositories.
+
+Data architecture including local storage, Firestore collections and security rules (even if simplified for the hackathon), and how AI context is assembled and grounded.
+
+Precise hybrid routing logic, including when the application forces on-device, when it allows fallback, and how the user can override the default behavior.
+
+One-click or near-zero-friction sample data and demo mode that allows a judge who has never seen the app before to experience the full core value in under five minutes without reading documentation.
+
+Offline-first strategy and the exact privacy model presented to the user.
+
+Complete screen inventory with navigation structure, Material 3 design decisions, key widgets, empty states, loading states, success states, and error states.
+
+Exact plan for the three-minute (or shorter) demonstration video: the sequence of shots, the voice-over or on-screen text that explains the problem, the hybrid advantage, and the live proof of on-device versus cloud execution.
+
+Contents of the JUDGES.md file that will live at the root of the repository, including exact installation steps, required Android version or device characteristics, how to trigger sample data, and what the judge should look for to verify hybrid behavior.
+
+The architecture must make the hybrid nature of the system impossible to miss and impossible to dismiss as a gimmick.
+
+### PHASE 4 — TWELVE-DAY WAR PLAN FOR TOTAL VICTORY
+
+You will construct a brutal, day-by-day, and where necessary hour-level execution plan covering the period from 18 November 2026 through 30 November 2026. The plan must guarantee the following concrete outcomes:
+
+A fully working Flutter Android application that correctly implements hybrid inference with visible source reporting.
+
+A public GitHub repository containing clean, well-structured code, a proper open-source license file, an excellent README, a detailed JUDGES.md, and clear visual proof in the code that Firebase AI Logic hybrid APIs are actually called at runtime.
+
+An easily installable APK or extremely clear side-loading and testing instructions that a judge can follow without friction.
+
+A polished demonstration video of three minutes or less, recorded in English or with English subtitles, that shows the application working end-to-end and explicitly demonstrates the hybrid behavior.
+
+A strong, specific, and persuasive written description that directly addresses how Firebase AI Logic hybrid inference is used and why the product matters.
+
+Final submission completed and verified at least thirty-six to forty-eight hours before the hard deadline so that any last-minute platform issues can be resolved.
+
+The plan must contain concrete daily deliverables, kill criteria for any task that is slipping, and explicit prioritization so that core hybrid functionality and the judge experience are protected above all else. Soft language such as “aim to” or “try to” is forbidden. Use only language of commitment and completion.
+
+### PHASE 5 — TOTAL RISK ANNIHILATION
+
+You will compile an exhaustive list of every realistic way this Flutter Android submission can be destroyed, disqualified, or scored poorly. For each risk you will provide the exact preemptive countermeasure that eliminates or neutralizes the risk before it can occur. Categories that must be covered include:
+
+Video longer than three minutes or not publicly accessible.
+
+Failure to demonstrate actual hybrid inference in both code and the live demo.
+
+Shallow or incomplete product experience that feels like a technical sample.
+
+Missing or incorrectly configured App Check.
+
+Private repository or missing open-source license file.
+
+Presence of API keys, secrets, or PII in the repository or submission materials.
+
+Unclear or high-friction testing path for judges.
+
+Poor or missing explanation of the hybrid advantage in the written description and video.
+
+Last-minute technical failures on the submission platform.
+
+Any other risk that could prevent a first-place outcome.
+
+### FINAL OUTPUT FORMAT AND QUALITY STANDARD
+
+You will produce one single, continuous, self-contained Winning Dossier. The dossier must be dense, precise, technical, and immediately executable. It must contain no comparisons to other projects or past hackathons, no filler paragraphs, no motivational rhetoric, and no second-place thinking. Every sentence must either extract necessary truth from primary sources, specify technical implementation, define product architecture, schedule concrete work, or eliminate risk.
+
+The dossier itself should be long, thorough, and written at a level of detail that exceeds five thousand words of pure substance. Begin Phase 0 extraction the moment this prompt is received. Do not soften any language. Do not stop until the dossier is complete and the only logical remaining outcome is absolute first place in both the Grand Prize and Best Android App categories.
+
+Victory is the only acceptable result. Execute with total commitment and zero compromise.
