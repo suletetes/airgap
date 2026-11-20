@@ -51,3 +51,14 @@ devpost.txt
 devpost/01-project-overview.txt
 devpost/02-project-details.txt
 devpost/03-submitter-details.txt
+
+# Internal strategy, research, and audit material stays local only
+/AUDIT_REPORT.md
+/CROSSCHECK_PROMPT.md
+/GAP_ANALYSIS.md
+/SKILLS_LOG.md
+/WINNING_DOSSIER.md
+/analyze.txt
+/deep-research-report.md
+/prompt.txt
+/todo.md
