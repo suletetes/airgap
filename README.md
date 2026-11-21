@@ -14,7 +14,7 @@ This is an Android only submission for #BuildHybridAI 2026. The source is Apache
 | Stack | Flutter, Dart, Riverpod, GoRouter, Kotlin, Firebase AI Logic |
 | Inference | Gemini Nano on device, Gemini cloud fallback, four selectable policies |
 | Proof | Receipt with `inferenceSource`, requested mode, effective mode, and data sent |
-| Privacy | Local context never enters a cloud prompt, only SHA-256 hashes are stored |
+| Privacy | Local context never enters a cloud prompt, history stores keyed HMACs only |
 | Status | Template. Firebase config must be generated before the app runs |
 
 ## Contents
@@ -96,13 +96,14 @@ Supporting Firebase products are App Check, with the debug provider in debug bui
 
 ## Privacy and security model
 
-- Local context is appended only to prompts executed with `ONLY_ON_DEVICE`. Cloud prompts are built from a separate string.
-- If a private request cannot run locally, the call fails. It does not fall back and transmit.
-- Message text is never written to disk. History stores SHA-256 of the input plus the verdict, capped at 20 entries.
+- Local context is appended only to prompts executed with `ONLY_ON_DEVICE`. Cloud prompts are built from a separate string, and the context is not sent across the bridge on a cloud-only call.
+- If a private request cannot run locally, the call fails. It does not fall back and transmit. Oversized input under `ONLY_ON_DEVICE` is refused before any bridge call.
+- Message text is never written to disk. History stores an HMAC-SHA256 of the input with a per-install key, plus the verdict, capped at 20 entries.
+- Local context items you add are stored unencrypted in app-private `SharedPreferences`. They are excluded from Android backup and device transfer.
 - No Analytics, Crashlytics, or third party telemetry SDK is included.
 - Cleartext traffic is disabled in the Android manifest.
-- Deep check is behind a consent sheet that states the message text will be sent.
-- Debug App Check artefacts are excluded from release builds, and release signing reads `key.properties` when you provide a keystore.
+- Deep check is behind a consent sheet that states the message text will be sent. The native layer also refuses a grounded call without the consent flag.
+- Debug App Check artefacts are excluded from release builds. Release signing reads `key.properties` when you provide it; the default `release` build is debug-signed for judging, while `productionRelease` fails without a real keystore.
 
 ## Architecture
 
@@ -187,14 +188,14 @@ The repository intentionally ships without real Firebase credentials. Nothing ru
    adb install build/app/outputs/flutter-apk/app-release.apk
    ```
 
-6. For a production release, add `android/key.properties` with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`. The Gradle script picks up release signing as soon as that file exists and falls back to debug signing otherwise.
+6. For a production release, add `android/key.properties` with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`, then use the strict `productionRelease` Gradle task. The default `release` build falls back to debug signing when no keystore is present and must not be published.
 
 ## Remote Config keys
 
 | Key | Default | Effect |
 |---|---|---|
 | `cloud_model_name` | `gemini-4-hydrogen` | Cloud model identifier |
-| `on_device_category` | `PREVIEW_FAST` | On-device model option. Use `STABLE` if the device is not enrolled in the developer preview |
+| `on_device_category` | `STABLE` | On-device model option. Use `PREVIEW_FAST` only if the device is enrolled in the developer preview |
 | `default_mode` | `PREFER_ON_DEVICE` | Policy selected on first launch |
 | `prompt_version` | `v1` | Prompt policy tag sent with each request |
 | `deep_check_enabled` | `true` | Shows or hides the grounded cloud deep check |
@@ -211,7 +212,12 @@ flutter test
 flutter build apk --release
 ```
 
-Earlier green results are recorded in the git history, but they predate the recent hardening changes to startup, App Check provider selection, bridge contracts, and error handling. Treat those results as history, not proof for the current tree.
+These three commands are enforced by the CI workflow in `.github/workflows/verify.yml` on every push and pull request. CI copies the example `google-services.json` for the build step because the real file is gitignored. Run them locally before submitting.
+
+## Known limitations
+
+- The on-device Firebase AI Logic SDK is pinned to `16.0.0-beta08` because the hybrid API is still in preview. Review the pinned version on upgrade; there is no stable equivalent today.
+- Local context is stored as plaintext in app-private storage. It is not encrypted at rest with the Android Keystore. Treat the device itself as part of the trusted boundary.
 
 A physical device run is still required. Static review is a finding, not a runtime guarantee.
 
