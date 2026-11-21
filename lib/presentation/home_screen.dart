@@ -10,9 +10,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-const scamSample = 'Your package could not be delivered. Confirm your card number '
+const scamSample =
+    'Your package could not be delivered. Confirm your card number '
     'at http://bit.ly/xyz to avoid a \$40 fee.';
-const legitimateSample = 'Hi, your package is scheduled for delivery tomorrow '
+const legitimateSample =
+    'Hi, your package is scheduled for delivery tomorrow '
     'between 10am and 2pm. No action is needed.';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -78,9 +80,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     }
                   } catch (e) {
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(friendlyError(e))),
-                      );
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(friendlyError(e))));
                     }
                   } finally {
                     if (mounted) setState(() => _downloading = false);
@@ -88,8 +90,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 },
               ),
               const SizedBox(height: AppTokens.space24),
-              Text('PRIVATE INFERENCE BOUNDARY',
-                  style: Theme.of(context).textTheme.displayMedium),
+              Text(
+                'PRIVATE INFERENCE BOUNDARY',
+                style: Theme.of(context).textTheme.displayMedium,
+              ),
               const SizedBox(height: AppTokens.space8),
               const Text(
                 'Private context stays on your device. Every answer shows where '
@@ -109,11 +113,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 spacing: AppTokens.space8,
                 children: [
                   OutlinedButton(
-                    onPressed: () => setState(() => _controller.text = scamSample),
+                    onPressed: () =>
+                        setState(() => _controller.text = scamSample),
                     child: const Text('SAMPLE: scam SMS'),
                   ),
                   OutlinedButton(
-                    onPressed: () => setState(() => _controller.text = legitimateSample),
+                    onPressed: () =>
+                        setState(() => _controller.text = legitimateSample),
                     child: const Text('SAMPLE: legitimate SMS'),
                   ),
                 ],
@@ -136,13 +142,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: FilledButton.icon(
                   onPressed: triage.isLoading || _controller.text.trim().isEmpty
                       ? null
-                      : () => ref.read(triageControllerProvider.notifier).run(
-                            text: _controller.text.trim(),
-                            mode: mode,
-                            deepCheck: false,
-                          ),
+                      : () => ref
+                            .read(triageControllerProvider.notifier)
+                            .run(
+                              text: _controller.text.trim(),
+                              mode: mode,
+                              deepCheck: false,
+                              consentGranted: false,
+                            ),
                   icon: const Icon(Icons.shield_outlined),
-                  label: Text(triage.isLoading ? 'Checking on-device model…' : 'Triage'),
+                  label: Text(
+                    triage.isLoading ? 'Checking on-device model…' : 'Triage',
+                  ),
                 ),
               ),
               const SizedBox(height: AppTokens.space12),
@@ -150,22 +161,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 _ErrorCard(message: friendlyError(triage.error!))
               else if (triage.value != null)
                 ReceiptCard(result: triage.value!),
-              if (triage.value != null && config.deepCheckEnabled) ...[
+              if (config.deepCheckEnabled &&
+                  mode != InferenceMode.onlyOnDevice &&
+                  !triage.isLoading &&
+                  _controller.text.trim().isNotEmpty) ...[
                 const SizedBox(height: AppTokens.space12),
                 SizedBox(
                   height: AppTokens.touchTarget,
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.cloud_outlined),
                     label: const Text('Deep check (cloud)'),
-                    onPressed: triage.isLoading
-                        ? null
-                        : () async {
+                    onPressed: () async {
                       final agreed = await showConsentSheet(context);
                       if (agreed != true || !mounted) return;
-                      await ref.read(triageControllerProvider.notifier).run(
+                      await ref
+                          .read(triageControllerProvider.notifier)
+                          .run(
                             text: _controller.text.trim(),
                             mode: InferenceMode.onlyInCloud,
                             deepCheck: true,
+                            consentGranted: true,
                           );
                     },
                   ),
@@ -216,8 +231,14 @@ class _EnginePill extends StatelessWidget {
                   children: [
                     Icon(Icons.memory, size: 16, color: color),
                     const SizedBox(width: 8),
-                    Text('ON-DEVICE MODEL: ${s.status}',
-                        style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700)),
+                    Text(
+                      'ON-DEVICE MODEL: ${s.status}',
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -226,9 +247,11 @@ class _EnginePill extends StatelessWidget {
               const SizedBox(height: AppTokens.space8),
               OutlinedButton.icon(
                 icon: const Icon(Icons.download),
-                label: Text(downloading
-                    ? 'Downloading model…'
-                    : 'Download on-device model (~1 GB)'),
+                label: Text(
+                  downloading
+                      ? 'Downloading model…'
+                      : 'Download on-device model (~1 GB)',
+                ),
                 onPressed: downloading ? null : onDownload,
               ),
             ],
@@ -236,8 +259,13 @@ class _EnginePill extends StatelessWidget {
         );
       },
       loading: () => const Text('Checking on-device model…'),
-      error: (e, _) => Text('Status error: $e',
-          style: const TextStyle(color: AppTokens.blocked, fontSize: 12)),
+      error: (e, _) => Semantics(
+        liveRegion: true,
+        child: Text(
+          friendlyError(e),
+          style: const TextStyle(color: AppTokens.blocked, fontSize: 12),
+        ),
+      ),
     );
   }
 }
@@ -253,8 +281,10 @@ class _ErrorCard extends StatelessWidget {
         padding: const EdgeInsets.all(AppTokens.space16),
         child: Semantics(
           liveRegion: true,
-          child: Text(message,
-              style: const TextStyle(color: AppTokens.blocked)),
+          child: Text(
+            message,
+            style: const TextStyle(color: AppTokens.blocked),
+          ),
         ),
       ),
     );
