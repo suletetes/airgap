@@ -17,6 +17,8 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -37,7 +39,13 @@ private const val TAG = "AIRGAP"
  */
 @OptIn(PublicPreviewAPI::class)
 class HybridAiHandler : MethodChannel.MethodCallHandler {
-    private val scope = CoroutineScope(Dispatchers.IO)
+    private val job = SupervisorJob()
+    private val scope = CoroutineScope(Dispatchers.IO + job)
+
+    /** Called from the activity lifecycle so in-flight work does not outlive it. */
+    fun dispose() {
+        job.cancel()
+    }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
@@ -77,13 +85,14 @@ class HybridAiHandler : MethodChannel.MethodCallHandler {
                     userMode = call.argument<String>("userMode")
                         ?: call.argument<String>("mode").orEmpty(),
                     deepCheck = call.argument<Boolean>("deepCheck") == true,
+                    consentGranted = call.argument<Boolean>("consentGranted") == true,
                     localContext = call.argument<List<String>>("localContext") ?: emptyList(),
                     cloudModelName = call.argument<String>("cloudModelName") ?: DEFAULT_MODEL,
-                    onDeviceCategory = call.argument<String>("onDeviceCategory") ?: "PREVIEW_FAST",
+                    onDeviceCategory = call.argument<String>("onDeviceCategory") ?: "STABLE",
                     promptVersion = call.argument<String>("promptVersion") ?: "v1",
                 )
                 scope.launch {
-                    // Reply before the Dart-side 25 s timeout so no call is left hanging.
+                    // Reply before the Dart-side timeout so no call is left hanging.
                     runCatching {
                         withTimeout(GENERATE_TIMEOUT_MS) { generateMap(args) }
                     }.reply(result)
@@ -97,21 +106,24 @@ class HybridAiHandler : MethodChannel.MethodCallHandler {
     private suspend fun <T> Result<T>.reply(result: MethodChannel.Result) {
         onSuccess { withContext(Dispatchers.Main) { result.success(it) } }
         onFailure {
-            Log.e(TAG, "Native AI error", it)
+            Log.e(TAG, "Native AI error code: ${errorCode(it.message ?: "Unknown native error")}")
             val message = it.message ?: "Unknown native error"
             withContext(Dispatchers.Main) { result.error(errorCode(message), message, null) }
         }
     }
 
     private fun errorCode(message: String): String = when {
+        message.contains("CONSENT_REQUIRED", ignoreCase = true) -> "CONSENT_REQUIRED"
         message.contains("Timed out", ignoreCase = true) -> "TIMEOUT"
         message.contains("BUSY", ignoreCase = true) -> "BUSY"
         message.contains("APP CHECK", ignoreCase = true) ||
             message.contains("appcheck", ignoreCase = true) -> "APP_CHECK"
 
         message.contains("QUOTA", ignoreCase = true) || message.contains("403") -> "QUOTA"
-        message.contains("Private mode blocked", ignoreCase = true) ||
-            message.contains("UNAVAILABLE", ignoreCase = true) -> "UNSUPPORTED"
+        // Only the explicit private-mode refusal is an UNSUPPORTED result. A
+        // generic UNAVAILABLE from a cloud call must not claim nothing was sent.
+        message.contains("Private mode blocked", ignoreCase = true) -> "UNSUPPORTED"
+        message.contains("UNAVAILABLE", ignoreCase = true) -> "SERVICE_UNAVAILABLE"
 
         message.contains("AICore", ignoreCase = true) ||
             message.contains("601") || message.contains("606") -> "AICORE"
@@ -124,14 +136,15 @@ class HybridAiHandler : MethodChannel.MethodCallHandler {
         return mapOf(
             "status" to status,
             "message" to "checkStatus returned $status",
-            "warm" to (status == "AVAILABLE"),
+            "available" to (status == "AVAILABLE"),
         )
     }
 
     private fun modelCategory(value: String?): OnDeviceModelOption = when (value) {
         "PREVIEW" -> OnDeviceModelOption.PREVIEW
+        "PREVIEW_FAST" -> OnDeviceModelOption.PREVIEW_FAST
         "STABLE" -> OnDeviceModelOption.STABLE
-        else -> OnDeviceModelOption.PREVIEW_FAST
+        else -> OnDeviceModelOption.STABLE
     }
 
     private fun modeFromWire(value: String): InferenceMode = when (value) {
@@ -188,10 +201,14 @@ class HybridAiHandler : MethodChannel.MethodCallHandler {
         val requested = modeFromWire(args.modeName)
         val category = modelCategory(args.onDeviceCategory)
         val base = basePrompt(args.text, args.promptVersion)
-        val private = privatePrompt(base, args.localContext)
+        // Built only when a local path is actually taken.
+        val privateText = lazy { privatePrompt(base, args.localContext) }
 
         // Deep check is explicitly cloud-only and grounded. It never sees local context.
         if (args.deepCheck) {
+            if (!args.consentGranted) {
+                throw IllegalStateException("CONSENT_REQUIRED: deep check needs consent. Nothing was sent.")
+            }
             return execute(
                 mode = InferenceMode.ONLY_IN_CLOUD,
                 prompt = base,
@@ -213,7 +230,7 @@ class HybridAiHandler : MethodChannel.MethodCallHandler {
                 }
                 return execute(
                     mode = InferenceMode.ONLY_ON_DEVICE,
-                    prompt = private,
+                    prompt = privateText.value,
                     args = args,
                     category = category,
                     reason = "Private mode: local model available, no fallback permitted.",
@@ -228,7 +245,7 @@ class HybridAiHandler : MethodChannel.MethodCallHandler {
                 if (localAvailable) {
                     return execute(
                         mode = InferenceMode.ONLY_ON_DEVICE,
-                        prompt = private,
+                        prompt = privateText.value,
                         args = args,
                         category = category,
                         reason = "On-device model available; local context used privately.",
@@ -259,13 +276,15 @@ class HybridAiHandler : MethodChannel.MethodCallHandler {
                         requestedMode = args.userMode,
                     )
                 } catch (cloudError: Exception) {
+                    // Details go to logcat, never into the user-facing receipt.
+                    Log.w(TAG, "Cloud attempt failed; trying on-device fallback", cloudError)
                     if (!localAvailable) throw cloudError
                     execute(
                         mode = InferenceMode.ONLY_ON_DEVICE,
-                        prompt = private,
+                        prompt = privateText.value,
                         args = args,
                         category = category,
-                        reason = "Cloud unreachable (${cloudError.message}); on-device fallback used.",
+                        reason = "Cloud unreachable; on-device fallback used.",
                         transmitted = "NOTHING",
                         requestedMode = args.userMode,
                     )
@@ -337,6 +356,7 @@ class HybridAiHandler : MethodChannel.MethodCallHandler {
         val modeName: String,
         val userMode: String,
         val deepCheck: Boolean,
+        val consentGranted: Boolean,
         val localContext: List<String>,
         val cloudModelName: String,
         val onDeviceCategory: String,
