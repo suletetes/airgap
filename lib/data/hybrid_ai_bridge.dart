@@ -16,29 +16,33 @@ class HybridAiBridge {
   Future<ModelStatus> checkStatus() async {
     final map = await _invokeMap('checkStatus');
     return ModelStatus(
-      status: map?['status'] as String? ?? 'UNKNOWN',
-      message: map?['message'] as String? ?? 'Bridge returned no status',
-      warm: map?['warm'] as bool? ?? false,
+      status: _requiredString(map, 'status'),
+      message: _requiredString(map, 'message'),
+      available: map?['available'] as bool? ?? false,
     );
   }
 
   Future<ModelStatus> downloadModel() async {
     final map = await _invokeMap('downloadModel');
     return ModelStatus(
-      status: map?['status'] as String? ?? 'UNKNOWN',
-      message: map?['message'] as String? ?? 'Bridge returned no status',
-      warm: map?['warm'] as bool? ?? false,
+      status: _requiredString(map, 'status'),
+      message: _requiredString(map, 'message'),
+      available: map?['available'] as bool? ?? false,
     );
   }
 
-  Future<void> warmUp({
+  Future<Map<String?, bool?>> warmUp({
     required String cloudModelName,
     required String onDeviceCategory,
   }) async {
-    await _invokeMap('warmUp', {
+    final map = await _invokeMap('warmUp', {
       'cloudModelName': cloudModelName,
       'onDeviceCategory': onDeviceCategory,
     });
+    return map?.map(
+          (key, value) => MapEntry<String?, bool?>(key, value as bool?),
+        ) ??
+        <String?, bool?>{};
   }
 
   Future<HybridResult> generate({
@@ -47,6 +51,7 @@ class HybridAiBridge {
     required InferenceMode requestedMode,
     required List<String> localContext,
     required bool deepCheck,
+    required bool consentGranted,
     required String cloudModelName,
     required String onDeviceCategory,
     required String promptVersion,
@@ -57,6 +62,7 @@ class HybridAiBridge {
       'userMode': requestedMode.wireValue,
       'localContext': localContext,
       'deepCheck': deepCheck,
+      'consentGranted': consentGranted,
       'cloudModelName': cloudModelName,
       'onDeviceCategory': onDeviceCategory,
       'promptVersion': promptVersion,
@@ -64,62 +70,74 @@ class HybridAiBridge {
     if (map == null) {
       throw const HybridBridgeException('Native bridge returned null');
     }
-    final transmitted = _transmittedFor(mode, map);
+    // The native reply is authoritative. Never override the transmission
+    // claim with a locally derived value: that could produce a false receipt.
+    final transmitted = _transmittedFor(map);
     final sources = (map['groundingSources'] as List<dynamic>? ?? const [])
         .map((e) => e.toString())
         .toList(growable: false);
+    final effectiveWire = map['effectiveMode'] as String?;
+    if (effectiveWire == null) {
+      throw const HybridBridgeException(
+        'Bridge reply is missing "effectiveMode".',
+      );
+    }
     return HybridResult(
-      verdict: Verdict.fromJsonString(map['verdictJson'] as String? ?? '{}'),
-      source: sourceFromWire(map['source'] as String?),
-      requestedMode: InferenceMode.fromWire(map['requestedMode'] as String?),
-      effectiveMode: InferenceMode.fromWire(
-        map['effectiveMode'] as String? ?? map['requestedMode'] as String?,
+      verdict: Verdict.fromJsonString(_requiredString(map, 'verdictJson')),
+      source: sourceFromWire(_requiredString(map, 'source')),
+      requestedMode: InferenceMode.fromWire(
+        _requiredString(map, 'requestedMode'),
       ),
+      effectiveMode: InferenceMode.fromWire(effectiveWire),
       modelName: map['modelName'] as String? ?? '',
       latencyMs: map['latencyMs'] as int? ?? 0,
       transmitted: transmitted,
-      fallbackReason:
-          map['fallbackReason'] as String? ?? 'Reason unavailable',
+      fallbackReason: map['fallbackReason'] as String? ?? 'Reason unavailable',
       deviceStatus: map['deviceStatus'] as String? ?? 'UNKNOWN',
       groundingSources: sources,
     );
   }
 
-  static TransmittedData _transmittedFor(
-    InferenceMode mode,
-    Map<String, dynamic> map,
-  ) {
-    if (mode == InferenceMode.onlyOnDevice ||
-        (map['transmitted'] as String?) == 'NOTHING') {
-      return TransmittedData.nothing;
+  static String _requiredString(Map<String, dynamic>? map, String key) {
+    final value = map?[key];
+    if (value is! String || value.isEmpty) {
+      throw HybridBridgeException('Bridge reply is missing "$key".');
     }
-    if ((map['transmitted'] as String?) == 'REDACTED SUMMARY') {
-      return TransmittedData.redactedSummary;
-    }
-    return TransmittedData.fullText;
+    return value;
+  }
+
+  static TransmittedData _transmittedFor(Map<String, dynamic> map) {
+    return switch (map['transmitted'] as String?) {
+      'NOTHING' => TransmittedData.nothing,
+      'FULL TEXT' => TransmittedData.fullText,
+      _ => throw const HybridBridgeException(
+        'Bridge reply has an unrecognised transmission status.',
+      ),
+    };
   }
 
   static const _callTimeout = Duration(seconds: 25);
+  static const _downloadTimeout = Duration(minutes: 10);
 
   Future<Map<String, dynamic>?> _invokeMap(
     String method, [
     Object? arguments,
   ]) async {
+    final timeout = method == 'downloadModel' ? _downloadTimeout : _callTimeout;
     try {
-      final raw = await _channel.invokeMethod<dynamic>(method, arguments).timeout(
-        _callTimeout,
-        onTimeout: () => throw const HybridBridgeException(
-          'The model took too long to answer.',
-          code: 'TIMEOUT',
-        ),
-      );
+      final raw = await _channel
+          .invokeMethod<dynamic>(method, arguments)
+          .timeout(
+            timeout,
+            onTimeout: () => throw const HybridBridgeException(
+              'The model took too long to answer.',
+              code: 'TIMEOUT',
+            ),
+          );
       if (raw == null) return null;
       return Map<String, dynamic>.from(raw as Map);
     } on PlatformException catch (e) {
-      throw HybridBridgeException(
-        e.message ?? 'Native error',
-        code: e.code,
-      );
+      throw HybridBridgeException(e.message ?? 'Native error', code: e.code);
     } on MissingPluginException {
       throw const HybridBridgeException(
         'Native AI bridge not registered. Rebuild the app after Gradle changes.',
@@ -133,14 +151,12 @@ class ModelStatus {
   const ModelStatus({
     required this.status,
     required this.message,
-    required this.warm,
+    required this.available,
   });
 
   final String status;
   final String message;
-  final bool warm;
-
-  bool get available => status == 'AVAILABLE';
+  final bool available;
 }
 
 class HybridBridgeException implements Exception {
