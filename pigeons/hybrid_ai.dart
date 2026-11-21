@@ -12,17 +12,24 @@ import 'package:pigeon/pigeon.dart';
 class ModelStatus {
   String? status;
   String? message;
-  bool? warm;
+
+  /// True when the on-device model is available. Named "available" rather than
+  /// "warm" because the native check reports readiness, not warm-up completion.
+  bool? available;
 }
 
 class GenerateRequest {
   String? text;
   String? mode;
+
   /// The user's original selection, preserved for the receipt. [mode] is the
   /// resolved mode actually executed after policy/length checks.
   String? userMode;
   List<String?>? localContext;
   bool? deepCheck;
+
+  /// Set by the consent sheet. Native refuses a grounded cloud call without it.
+  bool? consentGranted;
   String? cloudModelName;
   String? onDeviceCategory;
   String? promptVersion;
@@ -50,7 +57,7 @@ abstract class HybridAiHostApi {
   ModelStatus downloadModel();
 
   @async
-  Map<String?, bool?> warmUp();
+  Map<String?, bool?> warmUp(String cloudModelName, String onDeviceCategory);
 
   @async
   GenerateReply generate(GenerateRequest request);
