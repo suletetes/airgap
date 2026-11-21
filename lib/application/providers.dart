@@ -6,7 +6,9 @@ import 'package:airgap/domain/hybrid_result.dart';
 import 'package:airgap/domain/inference.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final bridgeProvider = Provider<HybridAiBridge>((ref) => HybridAiBridge.instance);
+final bridgeProvider = Provider<HybridAiBridge>(
+  (ref) => HybridAiBridge.instance,
+);
 final configProvider = Provider<AppConfig>((ref) => AppConfig.instance);
 final repositoryProvider = Provider<TriageRepository>((ref) {
   return TriageRepository(ref.watch(bridgeProvider), ref.watch(configProvider));
@@ -18,22 +20,21 @@ final modelStatusProvider = FutureProvider<ModelStatus>((ref) {
 
 final selectedModeProvider =
     NotifierProvider<SelectedModeNotifier, InferenceMode>(
-  SelectedModeNotifier.new,
-);
+      SelectedModeNotifier.new,
+    );
 
 class SelectedModeNotifier extends Notifier<InferenceMode> {
   @override
-  InferenceMode build() => InferenceMode.fromWire(
-        ref.watch(configProvider).values['default_mode'],
-      );
+  InferenceMode build() =>
+      InferenceMode.fromWire(ref.watch(configProvider).values['default_mode']);
 
   void select(InferenceMode mode) => state = mode;
 }
 
 final localContextProvider =
     NotifierProvider<LocalContextNotifier, List<String>>(
-  LocalContextNotifier.new,
-);
+      LocalContextNotifier.new,
+    );
 
 class LocalContextNotifier extends Notifier<List<String>> {
   @override
@@ -57,7 +58,9 @@ class LocalContextNotifier extends Notifier<List<String>> {
 }
 
 final triageControllerProvider =
-    AsyncNotifierProvider<TriageController, HybridResult?>(TriageController.new);
+    AsyncNotifierProvider<TriageController, HybridResult?>(
+      TriageController.new,
+    );
 
 class TriageController extends AsyncNotifier<HybridResult?> {
   @override
@@ -67,16 +70,20 @@ class TriageController extends AsyncNotifier<HybridResult?> {
     required String text,
     required InferenceMode mode,
     required bool deepCheck,
+    required bool consentGranted,
   }) async {
     // Ignore a second trigger while a verdict is in flight. Without this guard
     // a rapid Deep Check tap can overwrite the first result and double-write history.
     if (state.isLoading) return;
     state = const AsyncValue<HybridResult?>.loading();
     try {
-      final result = await ref.read(repositoryProvider).run(
+      final result = await ref
+          .read(repositoryProvider)
+          .run(
             text: text,
             requestedMode: mode,
             deepCheck: deepCheck,
+            consentGranted: consentGranted,
           );
       // Publish the verdict first: a storage failure must never discard a valid result.
       state = AsyncValue<HybridResult?>.data(result);

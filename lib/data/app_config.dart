@@ -1,21 +1,22 @@
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 
 /// Remote Config keys. Compiled defaults are used if fetch fails (FR-25).
+///
+/// These must match `remote_config.json` key for key. A drift here changes
+/// behaviour between offline and online launches.
 class AppConfig {
   static final AppConfig instance = AppConfig._();
   AppConfig._();
 
   static const defaults = {
     'cloud_model_name': 'gemini-4-hydrogen',
-    'on_device_category': 'PREVIEW_FAST',
+    'on_device_category': 'STABLE',
     'default_mode': 'PREFER_ON_DEVICE',
     'prompt_version': 'v1',
-    'deep_check_enabled': true,
+    'deep_check_enabled': 'true',
   };
 
-  Map<String, String> _values = Map.unmodifiable(
-    defaults.map((k, v) => MapEntry(k, v.toString())),
-  );
+  Map<String, String> _values = Map<String, String>.unmodifiable(defaults);
   Map<String, String> get values => _values;
 
   Future<void> initialize() async {
@@ -29,8 +30,11 @@ class AppConfig {
       );
       await remote.setDefaults(defaults);
       await remote.fetchAndActivate();
-      _values = Map.unmodifiable(
-        defaults.map((k, v) => MapEntry(k, remote.getString(k))),
+      _values = Map<String, String>.unmodifiable(
+        defaults.map((key, fallback) {
+          final fetched = remote.getString(key);
+          return MapEntry(key, fetched.isEmpty ? fallback : fetched);
+        }),
       );
     } catch (_) {
       // Compiled defaults remain in force by design.

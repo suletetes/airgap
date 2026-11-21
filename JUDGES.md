@@ -18,10 +18,20 @@ hybrid proof. No badge is simulated; `source` comes from the native
 
 ## App Check
 
-The build uses the debug provider, which the Official Rules explicitly accept.
-On first launch, filter logcat for `DebugAppCheckProvider` and register the
-printed token at Firebase Console → Security → App Check → Apps → Manage debug
-tokens. A 403 means the token is not registered. **Never commit the token.**
+App Check uses the debug provider in debug builds only. Release builds, including
+the APK built with `flutter build apk --release` above, use Play Integrity.
+
+To verify the debug-token flow, run a debug build instead:
+
+```bash
+flutter run
+```
+
+On first launch of the debug build, filter logcat for `DebugAppCheckProvider` and
+register the printed token at Firebase Console > Security > App Check > Apps >
+Manage debug tokens. A 403 in the debug build means the token is not registered.
+For the release APK, register the app for Play Integrity instead. **Never commit
+the token.**
 
 ## First run (under 60 seconds)
 
@@ -42,8 +52,10 @@ the submission so the local path remains verifiable.
 
 ## Privacy
 
-Message text is never persisted. Only `sha256(text)` and the verdict are stored
-locally. No third-party telemetry SDKs are included.
+Message text is never persisted. History stores a keyed HMAC of the text plus
+the verdict, capped at 20 entries. Local context items you add are stored
+unencrypted in app-private `SharedPreferences` and are excluded from Android
+backup. No third-party telemetry SDKs are included.
 
 ## Commands
 

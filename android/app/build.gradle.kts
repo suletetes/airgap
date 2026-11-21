@@ -1,4 +1,5 @@
 import java.util.Properties
+import org.gradle.api.GradleException
 
 plugins {
     id("com.android.application")
@@ -44,13 +45,52 @@ android {
     }
 
     buildTypes {
-        release {
+        getByName("release") {
+            if (rootProject.file("key.properties").exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            } else {
+                // Kept for the documented judging command. Never publish this
+                // artifact: use productionRelease for real distribution.
+                signingConfig = signingConfigs.getByName("debug")
+                logger.warn(
+                    "AIRGAP: 'release' is debug-signed because android/key.properties is absent. "
+                        + "Use productionRelease for real distribution.",
+                )
+            }
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+        }
+
+        create("productionRelease") {
+            // Validate at task execution, not configuration, so other build
+            // types remain buildable without a keystore.
             signingConfig = if (rootProject.file("key.properties").exists()) {
                 signingConfigs.getByName("release")
             } else {
-                signingConfigs.getByName("debug")
+                null
             }
             isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            matchingFallbacks += listOf("release")
+        }
+    }
+}
+
+tasks.matching { it.name.startsWith("assembleProductionRelease") }.configureEach {
+    doFirst {
+        if (!rootProject.file("key.properties").exists()) {
+            throw GradleException(
+                "productionRelease requires android/key.properties with a real signing key. "
+                    + "The default release build is debug-signed for judging only.",
+            )
         }
     }
 }
@@ -64,7 +104,8 @@ kotlin {
 dependencies {
     implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
     implementation("com.google.firebase:firebase-ai")
-    // On-device SDK is NOT in the BoM — pin explicitly.
+    // On-device SDK is NOT in the BoM, and is still beta. Pin explicitly and
+    // review on upgrade; see README "Known limitations".
     implementation("com.google.firebase:firebase-ai-ondevice:16.0.0-beta08")
     // Debug provider must never be packaged into a release build.
     debugImplementation("com.google.firebase:firebase-appcheck-debug")
