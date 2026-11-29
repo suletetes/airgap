@@ -1,7 +1,7 @@
 {
   "parameters": {
     "cloud_model_name": {
-      "defaultValue": { "value": "gemini-4-hydrogen" },
+      "defaultValue": { "value": "gemini-3.8-flash" },
       "description": "Cloud Gemini model id used by the native bridge."
     },
     "on_device_category": {
