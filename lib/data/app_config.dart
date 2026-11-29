@@ -9,7 +9,7 @@ class AppConfig {
   AppConfig._();
 
   static const defaults = {
-    'cloud_model_name': 'gemini-4-hydrogen',
+    'cloud_model_name': 'gemini-3.8-flash',
     'on_device_category': 'STABLE',
     'default_mode': 'PREFER_ON_DEVICE',
     'prompt_version': 'v1',

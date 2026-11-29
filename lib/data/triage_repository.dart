@@ -1,12 +1,14 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:airgap/data/app_check_state.dart';
 import 'package:airgap/data/app_config.dart';
 import 'package:airgap/data/hybrid_ai_bridge.dart';
 import 'package:airgap/data/local_context_store.dart';
 import 'package:airgap/domain/hybrid_result.dart';
 import 'package:airgap/domain/inference.dart';
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TriageRepository {
@@ -38,24 +40,41 @@ class TriageRepository {
     bool deepCheck,
   ) {
     if (deepCheck) {
+      if (requested == InferenceMode.onlyOnDevice) {
+        debugPrint('AIRGAP resolveMode refused deep check in private mode');
+        throw const InferencePolicyException(
+          'Deep check cannot run in a private-only mode. Nothing was transmitted.',
+          'PRIVATE_MODE_DEEP_CHECK',
+        );
+      }
       if (!_config.deepCheckEnabled) {
         throw const InferencePolicyException(
           'Deep check is disabled by remote configuration.',
           'DEEP_CHECK_DISABLED',
         );
       }
+      debugPrint('AIRGAP resolveMode deepCheck -> ONLY_IN_CLOUD');
       return InferenceMode.onlyInCloud;
     }
     final estimatedTokens = text.length ~/ 4;
     if (estimatedTokens > _maxEstimate) {
       if (requested == InferenceMode.onlyOnDevice) {
+        debugPrint(
+          'AIRGAP resolveMode refused oversized private input tokens=$estimatedTokens',
+        );
         throw const InferencePolicyException(
           'This message is too long for on-device inference. Nothing was transmitted.',
           'ON_DEVICE_TOO_LONG',
         );
       }
+      debugPrint(
+        'AIRGAP resolveMode oversized input -> ONLY_IN_CLOUD tokens=$estimatedTokens',
+      );
       return InferenceMode.onlyInCloud;
     }
+    debugPrint(
+      'AIRGAP resolveMode requested=${requested.wireValue} tokens=$estimatedTokens',
+    );
     return requested;
   }
 
@@ -66,6 +85,12 @@ class TriageRepository {
     required bool consentGranted,
   }) async {
     final mode = resolveMode(requestedMode, text, deepCheck);
+    if (mode.canReachCloud && !AppCheckState.activated) {
+      throw const InferencePolicyException(
+        'App Check is not ready. Restart the app before using a cloud policy.',
+        'APP_CHECK_NOT_READY',
+      );
+    }
     // Private context has no place in a cloud-only call. Do not even send it
     // across the bridge in that case.
     final context = mode == InferenceMode.onlyInCloud
@@ -86,7 +111,15 @@ class TriageRepository {
           promptVersion: _config.promptVersion,
         );
       } on HybridBridgeException catch (e) {
-        if (e.code != 'BUSY' || attempt == _busyDelays.length) rethrow;
+        // Only a private local call is safe to retry. Retrying a cloud call
+        // can transmit the full text twice while the receipt reports one call.
+        final retryable =
+            e.code == 'BUSY' && mode == InferenceMode.onlyOnDevice;
+        if (!retryable || attempt == _busyDelays.length) rethrow;
+        debugPrint(
+          'AIRGAP generate BUSY retry ${attempt + 1}/${_busyDelays.length} '
+          'in ${_busyDelays[attempt]}ms',
+        );
         await Future<void>.delayed(
           Duration(milliseconds: _busyDelays[attempt]),
         );
