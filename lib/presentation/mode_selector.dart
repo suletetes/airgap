@@ -27,7 +27,7 @@ class ModeSelector extends StatelessWidget {
               SizedBox(
                 height: AppTokens.touchTarget,
                 child: ChoiceChip(
-                  label: Text(mode.name.replaceAll('In', ' In ').toUpperCase()),
+                  label: Text(mode.label),
                   selected: mode == selected,
                   onSelected: (_) => onSelected(mode),
                   tooltip: mode.description,
@@ -36,7 +36,10 @@ class ModeSelector extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppTokens.space4),
-        Text(selected.description, style: Theme.of(context).textTheme.bodySmall),
+        Text(
+          selected.description,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
       ],
     );
   }

@@ -24,13 +24,18 @@ class LocalContextStore {
   Future<void> add(String value) => _enqueue(() async {
     final cleaned = value.trim();
     if (cleaned.isEmpty || _items.contains(cleaned)) return;
-    _items = [..._items, cleaned];
-    await _persist();
+    final next = List<String>.unmodifiable([..._items, cleaned]);
+    // Persist first: a failed write must not leave a phantom item in memory.
+    await _persist(next);
+    _items = next;
   });
 
   Future<void> remove(String value) => _enqueue(() async {
-    _items = _items.where((item) => item != value).toList(growable: false);
-    await _persist();
+    final next = List<String>.unmodifiable(
+      _items.where((item) => item != value),
+    );
+    await _persist(next);
+    _items = next;
   });
 
   Future<void> _enqueue(Future<void> Function() action) async {
@@ -49,8 +54,8 @@ class LocalContextStore {
     }
   }
 
-  Future<void> _persist() async {
+  Future<void> _persist(List<String> items) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_key, _items);
+    await prefs.setStringList(_key, items);
   }
 }

@@ -126,7 +126,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               const SizedBox(height: AppTokens.space8),
               Text(
-                'Sample data — not a real message. Local context items: '
+                'Sample data, not a real message. Local context items: '
                 '${contextItems.length} (never included in a cloud prompt).',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
@@ -210,7 +210,7 @@ class _EnginePill extends StatelessWidget {
   Widget build(BuildContext context) {
     return status.when(
       data: (s) {
-        final color = s.available ? AppTokens.onDevice : AppTokens.cached;
+        final color = s.available ? AppTokens.onDevice : AppTokens.unavailable;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -231,12 +231,14 @@ class _EnginePill extends StatelessWidget {
                   children: [
                     Icon(Icons.memory, size: 16, color: color),
                     const SizedBox(width: 8),
-                    Text(
-                      'ON-DEVICE MODEL: ${s.status}',
-                      style: TextStyle(
-                        color: color,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                    Flexible(
+                      child: Text(
+                        'ON-DEVICE MODEL: ${s.status}',
+                        style: TextStyle(
+                          color: color,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],

@@ -35,7 +35,7 @@ Do not add a `Co-Authored-By` trailer unless the user asks.
 - App Check uses the debug provider in debug builds and Play Integrity in release builds.
 - No Firestore, Authentication, Analytics, Crashlytics, or telemetry SDK. Do not add them.
 - Firebase options are placeholders. Never commit real config, a keystore, or a debug token.
-- History stores SHA-256 hashes only, capped at 20 entries. No raw message text.
+- History stores keyed HMAC-SHA256 digests only, capped at 20 entries. No raw message text.
 - Touch targets are 48 dp. Status uses text and icons, not colour alone.
 - Prose uses straight punctuation. No em dashes.
 

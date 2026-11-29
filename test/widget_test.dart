@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:airgap/data/app_check_state.dart';
 import 'package:airgap/data/app_config.dart';
 import 'package:airgap/data/hybrid_ai_bridge.dart';
 import 'package:airgap/data/local_context_store.dart';
@@ -63,6 +64,8 @@ HybridResult _result({
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // Tests exercise an app that started successfully, including attestation.
+  AppCheckState.activated = true;
 
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -285,6 +288,80 @@ void main() {
           promptVersion: 'v1',
         ),
         throwsA(isA<HybridBridgeException>()),
+      );
+    });
+
+    test('cloud-attempted fallback is never reported as nothing', () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_bridgeChannel, (call) async {
+            return _reply(transmitted: 'CLOUD ATTEMPTED', source: 'ON_DEVICE');
+          });
+      final result = await HybridAiBridge.instance.generate(
+        text: 'hello',
+        mode: InferenceMode.onlyOnDevice,
+        requestedMode: InferenceMode.preferInCloud,
+        localContext: const [],
+        deepCheck: false,
+        consentGranted: false,
+        cloudModelName: 'model',
+        onDeviceCategory: 'STABLE',
+        promptVersion: 'v1',
+      );
+      expect(result.transmitted, TransmittedData.cloudAttemptedFullText);
+      expect(result.isPrivate, isFalse);
+    });
+
+    test('source labels accept SDK and wire spellings', () {
+      expect(sourceFromWire('In Cloud'), InferenceSource.inCloud);
+      expect(sourceFromWire('IN_CLOUD'), InferenceSource.inCloud);
+      expect(sourceFromWire('On Device'), InferenceSource.onDevice);
+      expect(sourceFromWire('ON_DEVICE'), InferenceSource.onDevice);
+      expect(sourceFromWire('bogus'), InferenceSource.unknown);
+    });
+
+    test('unknown wire values fail loudly', () {
+      expect(() => InferenceMode.fromWire('BOGUS'), throwsArgumentError);
+      expect(InferenceMode.maybeFromWire('BOGUS'), isNull);
+    });
+
+    test('deep check is refused in private-only mode', () {
+      final repo = TriageRepository(
+        HybridAiBridge.instance,
+        AppConfig.instance,
+      );
+      expect(
+        () => repo.resolveMode(InferenceMode.onlyOnDevice, 'hi', true),
+        throwsA(
+          isA<InferencePolicyException>().having(
+            (e) => e.code,
+            'code',
+            'PRIVATE_MODE_DEEP_CHECK',
+          ),
+        ),
+      );
+    });
+
+    test('cloud modes are refused when App Check is not ready', () async {
+      AppCheckState.activated = false;
+      addTearDown(() => AppCheckState.activated = true);
+      final repo = TriageRepository(
+        HybridAiBridge.instance,
+        AppConfig.instance,
+      );
+      expect(
+        () => repo.run(
+          text: 'hi',
+          requestedMode: InferenceMode.onlyInCloud,
+          deepCheck: false,
+          consentGranted: false,
+        ),
+        throwsA(
+          isA<InferencePolicyException>().having(
+            (e) => e.code,
+            'code',
+            'APP_CHECK_NOT_READY',
+          ),
+        ),
       );
     });
 

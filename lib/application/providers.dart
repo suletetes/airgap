@@ -4,6 +4,7 @@ import 'package:airgap/data/local_context_store.dart';
 import 'package:airgap/data/triage_repository.dart';
 import 'package:airgap/domain/hybrid_result.dart';
 import 'package:airgap/domain/inference.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final bridgeProvider = Provider<HybridAiBridge>(
@@ -75,6 +76,10 @@ class TriageController extends AsyncNotifier<HybridResult?> {
     // Ignore a second trigger while a verdict is in flight. Without this guard
     // a rapid Deep Check tap can overwrite the first result and double-write history.
     if (state.isLoading) return;
+    debugPrint(
+      'AIRGAP run start requested=${mode.wireValue} deepCheck=$deepCheck '
+      'textLen=${text.length}',
+    );
     state = const AsyncValue<HybridResult?>.loading();
     try {
       final result = await ref
@@ -85,6 +90,11 @@ class TriageController extends AsyncNotifier<HybridResult?> {
             deepCheck: deepCheck,
             consentGranted: consentGranted,
           );
+      debugPrint(
+        'AIRGAP run ok source=${result.source.name} '
+        'effective=${result.effectiveMode.wireValue} '
+        'transmitted=${result.transmitted.name} latency=${result.latencyMs}ms',
+      );
       // Publish the verdict first: a storage failure must never discard a valid result.
       state = AsyncValue<HybridResult?>.data(result);
       try {
@@ -93,6 +103,8 @@ class TriageController extends AsyncNotifier<HybridResult?> {
         // History is best-effort; never surface a storage error as an inference error.
       }
     } catch (e, stack) {
+      final code = e is HybridBridgeException ? e.code : null;
+      debugPrint('AIRGAP run error code=$code type=${e.runtimeType}');
       state = AsyncValue<HybridResult?>.error(e, stack);
     }
   }

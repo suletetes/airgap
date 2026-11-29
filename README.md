@@ -194,7 +194,7 @@ The repository intentionally ships without real Firebase credentials. Nothing ru
 
 | Key | Default | Effect |
 |---|---|---|
-| `cloud_model_name` | `gemini-4-hydrogen` | Cloud model identifier |
+| `cloud_model_name` | `gemini-3.8-flash` | Cloud model identifier |
 | `on_device_category` | `STABLE` | On-device model option. Use `PREVIEW_FAST` only if the device is enrolled in the developer preview |
 | `default_mode` | `PREFER_ON_DEVICE` | Policy selected on first launch |
 | `prompt_version` | `v1` | Prompt policy tag sent with each request |

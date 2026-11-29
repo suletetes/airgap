@@ -9,6 +9,7 @@ abstract final class AppTokens {
   static const onDevice = Color(0xFF34D399);
   static const inCloud = Color(0xFF60A5FA);
   static const cached = Color(0xFFFBBF24);
+  static const unavailable = Color(0xFF9FB0C9);
   static const blocked = Color(0xFFF87171);
   static const primaryText = Color(0xFFE6EDF3);
   static const secondaryText = Color(0xFF9FB0C9);
