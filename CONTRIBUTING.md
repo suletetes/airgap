@@ -48,7 +48,7 @@ Full generated diagrams and their index are in `docs/diagrams/`.
 - Let `ONLY_ON_DEVICE` block when the model is unavailable. Never add a silent fallback.
 - Use App Check debug provider in debug builds and Play Integrity in release builds.
 - Do not add Firestore, Authentication, Analytics, Crashlytics, or telemetry SDKs.
-- Store only SHA-256 hashes and verdicts, capped at 20 entries. No raw message text.
+- Store only keyed HMAC-SHA256 digests and verdicts, capped at 20 entries. No raw message text.
 - Keep touch targets at 48 dp. Show status with text and icons, not colour alone.
 - Use straight punctuation in prose. No em dashes.
 
