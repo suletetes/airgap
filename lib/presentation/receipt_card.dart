@@ -14,7 +14,7 @@ class ReceiptCard extends StatelessWidget {
         ? AppTokens.onDevice
         : result.source == InferenceSource.inCloud
             ? AppTokens.inCloud
-            : AppTokens.cached;
+            : AppTokens.unavailable;
 
     return Card(
       child: Padding(
@@ -106,7 +106,7 @@ class SourceBadge extends StatelessWidget {
         ? AppTokens.onDevice
         : source == InferenceSource.inCloud
             ? AppTokens.inCloud
-            : AppTokens.cached;
+            : AppTokens.unavailable;
     final icon = source == InferenceSource.onDevice
         ? Icons.phone_android
         : source == InferenceSource.inCloud

@@ -12,6 +12,10 @@ String friendlyError(Object error) {
         'This message is too long for on-device inference. Nothing was transmitted. '
             'Shorten it or choose an inference mode that allows the cloud.',
       'DEEP_CHECK_DISABLED' => 'Deep check is disabled by configuration.',
+      'PRIVATE_MODE_DEEP_CHECK' =>
+        'Deep check cannot run in a private-only mode. Nothing was transmitted.',
+      'APP_CHECK_NOT_READY' =>
+        'App Check is not ready. Restart the app before using a cloud policy.',
       'CONSENT_REQUIRED' =>
         'Confirm the cloud disclosure before running deep check.',
       _ => 'This request is not allowed by the current privacy policy.',
@@ -38,6 +42,8 @@ String friendlyError(Object error) {
       'AICORE' =>
         'The device AI service is unavailable. Wait a moment and retry.',
       'INVALID_INPUT' => 'Enter a message to analyse.',
+      'NO_VERDICT' =>
+        'The model did not return a structured answer. Try again.',
       'BAD_REPLY' =>
         'The native bridge returned an incomplete reply. Try again.',
       _ => 'The AI service could not complete the request. Try again.',
