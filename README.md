@@ -70,7 +70,7 @@ Every result carries these fields:
 - Requested mode, preserved as the user selected it
 - Effective mode, after policy and length checks
 - Model name and generation latency
-- `SENT TO CLOUD`, which reads `NOTHING` or `FULL TEXT`
+- `SENT TO CLOUD`, which reads `NOTHING`, `FULL TEXT`, or `FULL TEXT (cloud attempt failed)`
 - Human readable fallback reason
 - Grounding source URLs when the deep check ran
 
@@ -179,7 +179,7 @@ The repository intentionally ships without real Firebase credentials. Nothing ru
    flutter pub get
    ```
 
-4. On first launch, filter logcat for `DebugAppCheckProvider` and register the printed token at Firebase Console > Security > App Check > Apps > Manage debug tokens. A 403 response means the token is not registered. Never commit the token.
+4. On first launch, filter logcat for `DebugAppCheckProvider` and register the printed token at Firebase Console > Security > App Check > Apps > Manage debug tokens. A 403 response means the token is not registered. The `main.dart` IDE configuration passes `AIRGAP_APP_CHECK_DEBUG_TOKEN` as a Dart define so the token stays stable across reinstalls. Never commit the token.
 
 5. Build and install:
 
@@ -216,8 +216,13 @@ These three commands are enforced by the CI workflow in `.github/workflows/verif
 
 ## Known limitations
 
+- Android only. iOS and web are out of scope for this challenge.
 - The on-device Firebase AI Logic SDK is pinned to `16.0.0-beta08` because the hybrid API is still in preview. Review the pinned version on upgrade; there is no stable equivalent today.
+- On-device inference depends on specific hardware and a locked bootloader. An emulator can only show the unsupported state.
 - Local context is stored as plaintext in app-private storage. It is not encrypted at rest with the Android Keystore. Treat the device itself as part of the trusted boundary.
+- Model download progress is reported during development but the interface shows a simple downloading state.
+- History is stored as hashed verdicts and has no dedicated screen yet.
+- Release signing and Play Integrity need your own Firebase project and keystore.
 
 A physical device run is still required. Static review is a finding, not a runtime guarantee.
 
@@ -236,14 +241,6 @@ See `JUDGES.md` for the short path and `docs/diagrams/` for the generated views.
 | `QUOTA` error card | Cloud quota exhausted | Use an on-device policy or retry later |
 | `TIMEOUT` error card | Model call exceeded 25 seconds | Check connectivity, retry, or switch policy |
 | `BRIDGE_MISSING` error card | Native channel not registered after a Gradle change | Rebuild the app from scratch |
-
-## Known limitations
-
-- Android only. iOS and web are out of scope for this challenge.
-- On-device inference depends on specific hardware and a locked bootloader.
-- Model download progress is reported during development but the interface shows a simple downloading state.
-- History is stored as hashed verdicts and has no dedicated screen yet.
-- Release signing and Play Integrity need your own Firebase project and keystore.
 
 ## Repository map
 

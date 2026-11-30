@@ -1,11 +1,10 @@
-# AIRGAP — Judge quick start
+# AIRGAP Judge quick start
 
 ## What to verify
 
 Every result card shows a **data-boundary receipt**: inference source, requested
 mode, effective mode, model, latency, `SENT TO CLOUD`, and a plain-language
-reason. This is the
-hybrid proof. No badge is simulated; `source` comes from the native
+reason. This is the hybrid proof. No badge is simulated; `source` comes from the native
 `response.inferenceSource`.
 
 ## Install
@@ -39,7 +38,7 @@ Integrity instead. **Never commit the token.**
 ## First run (under 60 seconds)
 
 1. If the engine pill reads `DOWNLOADABLE`, tap **Download on-device model (~1 GB)** and wait for `AVAILABLE`.
-2. Tap **SAMPLE: scam SMS** — no typing required.
+2. Tap **SAMPLE: scam SMS**. No typing is required.
 3. Tap **Triage**. Observe the `ON DEVICE` badge, verdict, effective mode, and latency.
 4. On a supported device with AI Core, enable airplane mode and repeat. The local path still works there.
 5. Open **Local context** and see items labelled "never included in a cloud prompt".
@@ -52,8 +51,8 @@ Integrity instead. **Never commit the token.**
 `checkStatus()` returns `UNAVAILABLE` and the app states so explicitly. Private
 mode blocks instead of leaking data. The submitted video proves that refusal on
 an available device. On a supported device with AI Core installed, repeat the
-verdict with `PREFER ON DEVICE` to show the `ON DEVICE` path and `SENT TO CLOUD:
-NOTHING`.
+verdict with `PREFER ON DEVICE` to show the `ON DEVICE` path and
+`SENT TO CLOUD: NOTHING`.
 
 ## Privacy
 
